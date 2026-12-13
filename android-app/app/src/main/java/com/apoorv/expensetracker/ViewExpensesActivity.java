@@ -1,4 +1,4 @@
-package com.apoorv.expensetracker;
+package  com.apoorv.expensetracker;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -13,7 +13,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 public class ViewExpensesActivity extends AppCompatActivity {
@@ -61,24 +61,40 @@ public class ViewExpensesActivity extends AppCompatActivity {
         TextView btnHistoryBack = findViewById(R.id.btnHistoryBack);
         btnHistoryBack.setOnClickListener(v -> finish());
 
-        // Load all saved expenses
+        // Load expenses from Room Database
         displayExpenses();
     }
 
-    // Retrieve and display all expenses
+    // Retrieve expenses asynchronously from Room Database
     private void displayExpenses() {
 
-        ArrayList<Expense> expenses = ExpenseStorage.getExpenses();
+        // Request expenses from database
+        ExpenseStorage.getExpenses(
+                this,
+                expenses -> {
+
+                    // Display retrieved expenses
+                    showExpenses(expenses);
+                }
+        );
+    }
+
+    // Display expenses on the History screen
+    private void showExpenses(List<Expense> expenses) {
 
         // Clear previously displayed cards
         layoutExpenseList.removeAllViews();
 
         // Check whether the expense list is empty
         if (expenses.isEmpty()) {
+
             tvEmptyState.setVisibility(View.VISIBLE);
             tvTotalAmount.setText("₹0.00");
+
             return;
+
         } else {
+
             tvEmptyState.setVisibility(View.GONE);
         }
 
@@ -91,9 +107,10 @@ public class ViewExpensesActivity extends AppCompatActivity {
         // Loop through every expense
         for (Expense expense : expenses) {
 
+            // Add current expense amount to total
             total += expense.getAmount();
 
-            // Inflate one expense card from item_expense.xml
+            // Inflate one expense card
             View expenseView = inflater.inflate(
                     R.layout.item_expense,
                     layoutExpenseList,
@@ -113,7 +130,7 @@ public class ViewExpensesActivity extends AppCompatActivity {
             TextView tvAmount =
                     expenseView.findViewById(R.id.tvExpenseAmount);
 
-            // IMPORTANT: Connect the ImageView from XML
+            // Connect ImageView
             ImageView ivExpenseIcon =
                     expenseView.findViewById(R.id.ivExpenseIcon);
 
@@ -122,7 +139,7 @@ public class ViewExpensesActivity extends AppCompatActivity {
             tvCategory.setText(expense.getCategory());
             tvDate.setText(expense.getDate());
 
-            // IMPORTANT: Set the category-specific icon
+            // Set category-specific icon
             ivExpenseIcon.setImageResource(
                     getCategoryIcon(expense.getCategory())
             );
@@ -136,7 +153,7 @@ public class ViewExpensesActivity extends AppCompatActivity {
                     )
             );
 
-            // Add the completed card to the expense list
+            // Add completed card to expense list
             layoutExpenseList.addView(expenseView);
         }
 
@@ -146,7 +163,7 @@ public class ViewExpensesActivity extends AppCompatActivity {
         );
     }
 
-    // Return the drawable resource according to expense category
+    // Return drawable resource according to expense category
     private int getCategoryIcon(String category) {
 
         switch (category.trim().toLowerCase(Locale.ROOT)) {

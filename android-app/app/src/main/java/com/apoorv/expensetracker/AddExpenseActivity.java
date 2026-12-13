@@ -26,10 +26,10 @@ public class AddExpenseActivity extends AppCompatActivity {
         // Enable edge-to-edge display
         WindowCompat.enableEdgeToEdge(getWindow());
 
-        // Load the Add Expense screen XML layout
+        // Load Add Expense screen
         setContentView(R.layout.activity_add_expense);
 
-        // Handle system bar padding using the ScrollView
+        // Handle system bar padding
         ViewCompat.setOnApplyWindowInsetsListener(
                 findViewById(R.id.scrollView), (v, insets) -> {
 
@@ -37,7 +37,6 @@ public class AddExpenseActivity extends AppCompatActivity {
                             WindowInsetsCompat.Type.systemBars()
                     );
 
-                    // Apply padding to avoid overlapping system bars
                     v.setPadding(
                             systemBars.left,
                             systemBars.top,
@@ -49,14 +48,10 @@ public class AddExpenseActivity extends AppCompatActivity {
                 }
         );
 
-        // -----------------------------------------
-        // 1. CATEGORY DROPDOWN FUNCTIONALITY
-        // -----------------------------------------
+        // 1. CATEGORY DROPDOWN
 
-        // Connect Spinner from XML to Java
         Spinner spCategory = findViewById(R.id.spCategory);
 
-        // Create an array containing expense categories
         String[] categories = {
                 "Food",
                 "Travel",
@@ -66,112 +61,93 @@ public class AddExpenseActivity extends AppCompatActivity {
                 "Other"
         };
 
-        // Create an ArrayAdapter to connect data with Spinner
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 this,
                 android.R.layout.simple_spinner_item,
                 categories
         );
 
-        // Set the dropdown item appearance
         adapter.setDropDownViewResource(
                 android.R.layout.simple_spinner_dropdown_item
         );
 
-        // Attach the adapter to the Spinner
         spCategory.setAdapter(adapter);
 
+        // 2. DATE PICKER
 
-        // -----------------------------------------
-        // 2. DATE PICKER FUNCTIONALITY
-        // -----------------------------------------
-
-        // Connect the Select Date button from XML to Java
         Button btnSelectDate = findViewById(R.id.btnSelectDate);
 
-        // Get today's date
         Calendar calendar = Calendar.getInstance();
 
-        // Open Date Picker when the button is clicked
         btnSelectDate.setOnClickListener(v -> {
 
-            // Get the current date
             int year = calendar.get(Calendar.YEAR);
             int month = calendar.get(Calendar.MONTH);
             int day = calendar.get(Calendar.DAY_OF_MONTH);
 
-            // Create Date Picker dialog
-            DatePickerDialog datePickerDialog = new DatePickerDialog(
-                    AddExpenseActivity.this,
-                    (view, selectedYear, selectedMonth, selectedDay) -> {
+            DatePickerDialog datePickerDialog =
+                    new DatePickerDialog(
+                            AddExpenseActivity.this,
+                            (view, selectedYear,
+                             selectedMonth, selectedDay) -> {
 
-                        // Format the selected date
-                        String selectedDate = selectedDay + "/"
-                                + (selectedMonth + 1) + "/"
-                                + selectedYear;
+                                String selectedDate =
+                                        selectedDay + "/"
+                                                + (selectedMonth + 1) + "/"
+                                                + selectedYear;
 
-                        // Display selected date on the button
-                        btnSelectDate.setText(selectedDate);
-                    },
-                    year,
-                    month,
-                    day
-            );
+                                btnSelectDate.setText(selectedDate);
+                            },
+                            year,
+                            month,
+                            day
+                    );
 
-            // Display the Date Picker
-            // Prevent the user from selecting a future date
+            // Prevent future dates
             datePickerDialog.getDatePicker().setMaxDate(
                     System.currentTimeMillis()
             );
 
-            // Display the Date Picker
             datePickerDialog.show();
         });
 
-
-        // -----------------------------------------
         // 3. CONNECT INPUT FIELDS
-        // -----------------------------------------
 
-        // Connect Amount EditText
         EditText etAmount = findViewById(R.id.etAmount);
 
-        // Connect Description EditText
-        EditText etDescription = findViewById(R.id.etDescription);
+        EditText etDescription =
+                findViewById(R.id.etDescription);
 
-        // Connect Save Expense button
-        Button btnSaveExpense = findViewById(R.id.btnSaveExpense);
+        Button btnSaveExpense =
+                findViewById(R.id.btnSaveExpense);
 
+        // 4. SAVE EXPENSE BUTTON
 
-        // -----------------------------------------
-        // 4. SAVE EXPENSE BUTTON FUNCTIONALITY
-        // -----------------------------------------
-
-        // Execute this code when Save Expense is clicked
         btnSaveExpense.setOnClickListener(v -> {
 
-            // Read the amount entered by the user
-            String amountText = etAmount.getText().toString().trim();
+            // Read entered amount
+            String amountText =
+                    etAmount.getText().toString().trim();
 
-            // Read the selected category
-            String category = spCategory.getSelectedItem().toString();
+            // Read selected category
+            String category =
+                    spCategory.getSelectedItem().toString();
 
-            // Read the description entered by the user
-            String description = etDescription.getText().toString().trim();
+            // Read description
+            String description =
+                    etDescription.getText().toString().trim();
 
-            // Read the selected date
-            String date = btnSelectDate.getText().toString();
+            // Read selected date
+            String date =
+                    btnSelectDate.getText().toString();
 
-            // Check whether the amount is empty
+            // Validate amount
             if (amountText.isEmpty()) {
-
                 etAmount.setError("Please enter an amount");
                 etAmount.requestFocus();
-
                 return;
             }
 
-            // Convert amount String into a numeric value
             double amount;
 
             try {
@@ -181,29 +157,32 @@ public class AddExpenseActivity extends AppCompatActivity {
 
                 etAmount.setError("Please enter a valid amount");
                 etAmount.requestFocus();
-
                 return;
             }
 
-            // Check whether the amount is zero or negative
+            // Reject zero, negative and invalid amounts
             if (!Double.isFinite(amount) || amount <= 0) {
 
-                etAmount.setError("Amount must be greater than zero");
-                etAmount.requestFocus();
+                etAmount.setError(
+                        "Amount must be greater than zero"
+                );
 
+                etAmount.requestFocus();
                 return;
             }
 
-            // Check whether description is empty
+            // Validate description
             if (description.isEmpty()) {
 
-                etDescription.setError("Please enter a description");
-                etDescription.requestFocus();
+                etDescription.setError(
+                        "Please enter a description"
+                );
 
+                etDescription.requestFocus();
                 return;
             }
 
-            // Check whether the user has selected a date
+            // Validate date
             if (date.equals("Select Date")) {
 
                 Toast.makeText(
@@ -215,7 +194,7 @@ public class AddExpenseActivity extends AppCompatActivity {
                 return;
             }
 
-            // Create an Expense object using the entered details
+            // Create Expense object
             Expense expense = new Expense(
                     amount,
                     category,
@@ -223,17 +202,44 @@ public class AddExpenseActivity extends AppCompatActivity {
                     date
             );
 
-            // Add the Expense object to our shared ArrayList
-            ExpenseStorage.addExpense(expense);
+            // Prevent repeated clicks while saving
+            btnSaveExpense.setEnabled(false);
+            btnSaveExpense.setText("Saving...");
 
-            // Show confirmation message
-            Toast.makeText(
+            // Save expense into Room Database
+            ExpenseStorage.addExpense(
                     AddExpenseActivity.this,
-                    "Expense saved successfully!",
-                    Toast.LENGTH_SHORT
-            ).show();
+                    expense,
+                    new ExpenseStorage.InsertCallback() {
 
+                        @Override
+                        public void onSuccess() {
+
+                            btnSaveExpense.setEnabled(true);
+                            btnSaveExpense.setText("Save Expense");
+
+                            Toast.makeText(
+                                    AddExpenseActivity.this,
+                                    "Expense saved successfully!",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+                        }
+
+                        @Override
+                        public void onError(Exception e) {
+
+                            btnSaveExpense.setEnabled(true);
+                            btnSaveExpense.setText("Save Expense");
+
+                            Toast.makeText(
+                                    AddExpenseActivity.this,
+                                    "Unable to save expense: "
+                                            + e.getMessage(),
+                                    Toast.LENGTH_LONG
+                            ).show();
+                        }
+                    }
+            );
         });
-
     }
 }
