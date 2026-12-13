@@ -1,9 +1,11 @@
+
 package com.apoorv.expensetracker;
 
 import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
 import androidx.room.Query;
+import androidx.room.Update;
 
 import java.util.List;
 
@@ -22,4 +24,8 @@ public interface ExpenseDao {
     // Delete a particular expense
     @Delete
     void deleteExpense(Expense expense);
+
+    // Update an existing expense
+    @Update
+    void updateExpense(Expense expense);
 }

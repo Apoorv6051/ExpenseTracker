@@ -87,6 +87,18 @@
             android:scaleType="centerInside"
             android:tint="#EF4444" />
 
+        <ImageButton
+            android:id="@+id/btnEditExpense"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_menu_edit"
+            android:contentDescription="Edit expense"
+            android:padding="8dp"
+            android:scaleType="centerInside"
+            android:tint="#1D4ED8" />
+
     </LinearLayout>
 
 </androidx.cardview.widget.CardView>

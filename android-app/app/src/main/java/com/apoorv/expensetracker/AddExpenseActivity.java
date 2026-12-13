@@ -19,6 +19,19 @@ import java.util.Calendar;
 
 public class AddExpenseActivity extends AppCompatActivity {
 
+    // Identify whether we are adding or editing an expense
+    private boolean isEditMode = false;
+
+    // Store the ID of the expense being edited
+    private int expenseId = -1;
+
+    // Input fields
+    private EditText etAmount;
+    private EditText etDescription;
+    private Spinner spCategory;
+    private Button btnSelectDate;
+    private Button btnSaveExpense;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -48,9 +61,24 @@ public class AddExpenseActivity extends AppCompatActivity {
                 }
         );
 
-        // 1. CATEGORY DROPDOWN
+        // Connect input fields
+        etAmount = findViewById(R.id.etAmount);
+        etDescription = findViewById(R.id.etDescription);
+        spCategory = findViewById(R.id.spCategory);
+        btnSelectDate = findViewById(R.id.btnSelectDate);
+        btnSaveExpense = findViewById(R.id.btnSaveExpense);
 
-        Spinner spCategory = findViewById(R.id.spCategory);
+        // Check whether this Activity was opened for editing
+        isEditMode = getIntent().getBooleanExtra("editMode", false);
+
+        if (isEditMode) {
+            expenseId = getIntent().getIntExtra("expenseId", -1);
+
+            // Change button text in Edit mode
+            btnSaveExpense.setText("Update Expense");
+        }
+
+        // 1. CATEGORY DROPDOWN
 
         String[] categories = {
                 "Food",
@@ -73,9 +101,12 @@ public class AddExpenseActivity extends AppCompatActivity {
 
         spCategory.setAdapter(adapter);
 
-        // 2. DATE PICKER
+        // Fill existing details when editing
+        if (isEditMode) {
+            loadExpenseDetails();
+        }
 
-        Button btnSelectDate = findViewById(R.id.btnSelectDate);
+        // 2. DATE PICKER
 
         Calendar calendar = Calendar.getInstance();
 
@@ -111,102 +142,176 @@ public class AddExpenseActivity extends AppCompatActivity {
             datePickerDialog.show();
         });
 
-        // 3. CONNECT INPUT FIELDS
+        // 3. SAVE / UPDATE BUTTON
 
-        EditText etAmount = findViewById(R.id.etAmount);
+        btnSaveExpense.setOnClickListener(v -> saveExpense());
+    }
 
-        EditText etDescription =
-                findViewById(R.id.etDescription);
+    // Load existing expense details into the form
+    private void loadExpenseDetails() {
 
-        Button btnSaveExpense =
-                findViewById(R.id.btnSaveExpense);
+        double amount = getIntent().getDoubleExtra("amount", 0);
 
-        // 4. SAVE EXPENSE BUTTON
+        String category = getIntent().getStringExtra("category");
+        String description = getIntent().getStringExtra("description");
+        String date = getIntent().getStringExtra("date");
 
-        btnSaveExpense.setOnClickListener(v -> {
+        // Fill amount
+        etAmount.setText(String.valueOf(amount));
 
-            // Read entered amount
-            String amountText =
-                    etAmount.getText().toString().trim();
+        // Fill description
+        etDescription.setText(description);
 
-            // Read selected category
-            String category =
-                    spCategory.getSelectedItem().toString();
+        // Select existing category
+        if (category != null) {
+            for (int i = 0; i < spCategory.getCount(); i++) {
 
-            // Read description
-            String description =
-                    etDescription.getText().toString().trim();
+                if (spCategory.getItemAtPosition(i)
+                        .toString().equalsIgnoreCase(category)) {
 
-            // Read selected date
-            String date =
-                    btnSelectDate.getText().toString();
-
-            // Validate amount
-            if (amountText.isEmpty()) {
-                etAmount.setError("Please enter an amount");
-                etAmount.requestFocus();
-                return;
+                    spCategory.setSelection(i);
+                    break;
+                }
             }
+        }
 
-            double amount;
+        // Fill existing date
+        if (date != null) {
+            btnSelectDate.setText(date);
+        }
+    }
 
-            try {
-                amount = Double.parseDouble(amountText);
+    // Validate inputs and save or update expense
+    private void saveExpense() {
 
-            } catch (NumberFormatException e) {
+        // Read entered amount
+        String amountText =
+                etAmount.getText().toString().trim();
 
-                etAmount.setError("Please enter a valid amount");
-                etAmount.requestFocus();
-                return;
-            }
+        // Read selected category
+        String category =
+                spCategory.getSelectedItem().toString();
 
-            // Reject zero, negative and invalid amounts
-            if (!Double.isFinite(amount) || amount <= 0) {
+        // Read description
+        String description =
+                etDescription.getText().toString().trim();
 
-                etAmount.setError(
-                        "Amount must be greater than zero"
-                );
+        // Read selected date
+        String date =
+                btnSelectDate.getText().toString();
 
-                etAmount.requestFocus();
-                return;
-            }
+        // Validate amount
+        if (amountText.isEmpty()) {
+            etAmount.setError("Please enter an amount");
+            etAmount.requestFocus();
+            return;
+        }
 
-            // Validate description
-            if (description.isEmpty()) {
+        double amount;
 
-                etDescription.setError(
-                        "Please enter a description"
-                );
+        try {
+            amount = Double.parseDouble(amountText);
 
-                etDescription.requestFocus();
-                return;
-            }
+        } catch (NumberFormatException e) {
 
-            // Validate date
-            if (date.equals("Select Date")) {
+            etAmount.setError("Please enter a valid amount");
+            etAmount.requestFocus();
+            return;
+        }
 
-                Toast.makeText(
-                        AddExpenseActivity.this,
-                        "Please select a date",
-                        Toast.LENGTH_SHORT
-                ).show();
+        // Reject zero, negative and invalid amounts
+        if (!Double.isFinite(amount) || amount <= 0) {
 
-                return;
-            }
-
-            // Create Expense object
-            Expense expense = new Expense(
-                    amount,
-                    category,
-                    description,
-                    date
+            etAmount.setError(
+                    "Amount must be greater than zero"
             );
 
-            // Prevent repeated clicks while saving
-            btnSaveExpense.setEnabled(false);
-            btnSaveExpense.setText("Saving...");
+            etAmount.requestFocus();
+            return;
+        }
 
-            // Save expense into Room Database
+        // Validate description
+        if (description.isEmpty()) {
+
+            etDescription.setError(
+                    "Please enter a description"
+            );
+
+            etDescription.requestFocus();
+            return;
+        }
+
+        // Validate date
+        if (date.equals("Select Date")) {
+
+            Toast.makeText(
+                    AddExpenseActivity.this,
+                    "Please select a date",
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            return;
+        }
+
+        // Create Expense object
+        Expense expense = new Expense(
+                amount,
+                category,
+                description,
+                date
+        );
+
+        // Restore original database ID when editing
+        if (isEditMode) {
+            expense.setId(expenseId);
+        }
+
+        // Prevent repeated clicks
+        btnSaveExpense.setEnabled(false);
+        btnSaveExpense.setText(
+                isEditMode ? "Updating..." : "Saving..."
+        );
+
+        if (isEditMode) {
+
+            // Update existing expense in Room Database
+            ExpenseStorage.updateExpense(
+                    AddExpenseActivity.this,
+                    expense,
+                    new ExpenseStorage.UpdateCallback() {
+
+                        @Override
+                        public void onSuccess() {
+
+                            Toast.makeText(
+                                    AddExpenseActivity.this,
+                                    "Expense updated successfully!",
+                                    Toast.LENGTH_SHORT
+                            ).show();
+
+                            // Return to History screen
+                            finish();
+                        }
+
+                        @Override
+                        public void onError(Exception e) {
+
+                            btnSaveExpense.setEnabled(true);
+                            btnSaveExpense.setText("Update Expense");
+
+                            Toast.makeText(
+                                    AddExpenseActivity.this,
+                                    "Unable to update expense: "
+                                            + e.getMessage(),
+                                    Toast.LENGTH_LONG
+                            ).show();
+                        }
+                    }
+            );
+
+        } else {
+
+            // Add a new expense to Room Database
             ExpenseStorage.addExpense(
                     AddExpenseActivity.this,
                     expense,
@@ -240,6 +345,6 @@ public class AddExpenseActivity extends AppCompatActivity {
                         }
                     }
             );
-        });
+        }
     }
 }

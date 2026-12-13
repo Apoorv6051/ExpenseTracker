@@ -1,6 +1,7 @@
 
 package com.apoorv.expensetracker;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -62,10 +63,16 @@ public class ViewExpensesActivity extends AppCompatActivity {
         tvEmptyState = findViewById(R.id.tvEmptyState);
 
         // Back button functionality
-        TextView btnHistoryBack = findViewById(R.id.btnHistoryBack);
-        btnHistoryBack.setOnClickListener(v -> finish());
+        TextView btnHistoryBack =
+                findViewById(R.id.btnHistoryBack);
 
-        // Load expenses from Room Database
+        btnHistoryBack.setOnClickListener(v -> finish());
+    }
+
+    // Reload expenses whenever History screen becomes active
+    @Override
+    protected void onResume() {
+        super.onResume();
         displayExpenses();
     }
 
@@ -151,6 +158,10 @@ public class ViewExpensesActivity extends AppCompatActivity {
                     )
             );
 
+            // ---------------------------------
+            // DELETE EXPENSE FUNCTIONALITY
+            // ---------------------------------
+
             // Connect Delete button
             ImageButton btnDeleteExpense =
                     expenseView.findViewById(R.id.btnDeleteExpense);
@@ -207,6 +218,37 @@ public class ViewExpensesActivity extends AppCompatActivity {
                             );
                         })
                         .show();
+            });
+
+            // ---------------------------------
+            // EDIT EXPENSE FUNCTIONALITY
+            // ---------------------------------
+
+            // Connect Edit button
+            ImageButton btnEditExpense =
+                    expenseView.findViewById(R.id.btnEditExpense);
+
+            // Handle Edit button click
+            btnEditExpense.setOnClickListener(v -> {
+
+                // Open AddExpenseActivity in Edit mode
+                Intent intent = new Intent(
+                        ViewExpensesActivity.this,
+                        AddExpenseActivity.class
+                );
+
+                // Pass editing mode
+                intent.putExtra("editMode", true);
+
+                // Pass existing expense details
+                intent.putExtra("expenseId", expense.getId());
+                intent.putExtra("amount", expense.getAmount());
+                intent.putExtra("category", expense.getCategory());
+                intent.putExtra("description", expense.getDescription());
+                intent.putExtra("date", expense.getDate());
+
+                // Open the Add Expense screen
+                startActivity(intent);
             });
 
             // Add completed card to expense list
