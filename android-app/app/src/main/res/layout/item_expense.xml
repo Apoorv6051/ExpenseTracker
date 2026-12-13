@@ -17,7 +17,6 @@
         android:padding="16dp">
 
         <!-- Category icon -->
-
         <ImageView
             android:id="@+id/ivExpenseIcon"
             android:layout_width="48dp"
@@ -26,7 +25,6 @@
             android:background="#DBEAFE"
             android:scaleType="centerInside"
             android:contentDescription="Expense category icon" />
-
 
         <!-- Expense details -->
         <LinearLayout
@@ -75,6 +73,19 @@
             android:textColor="#EF4444"
             android:textSize="16sp"
             android:textStyle="bold" />
+
+        <!-- Delete button -->
+        <ImageButton
+            android:id="@+id/btnDeleteExpense"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginStart="4dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:src="@android:drawable/ic_menu_delete"
+            android:contentDescription="Delete expense"
+            android:padding="8dp"
+            android:scaleType="centerInside"
+            android:tint="#EF4444" />
 
     </LinearLayout>
 

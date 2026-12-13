@@ -9,6 +9,12 @@ import java.util.concurrent.Executors;
 
 // Manages expense storage using Room Database
 public class ExpenseStorage {
+
+    // Callback to report the result of deleting an expense
+    public interface DeleteCallback {
+        void onSuccess();
+        void onError(Exception e);
+    }
     // Callback to report the result of saving an expense
     public interface InsertCallback {
         void onSuccess();
@@ -82,14 +88,30 @@ public class ExpenseStorage {
     }
 
     // Delete an expense from Room Database
-    public static void deleteExpense(Context context, Expense expense) {
+    public static void deleteExpense(
+            Context context,
+            Expense expense,
+            DeleteCallback callback) {
 
         databaseExecutor.execute(() -> {
+            try {
+                ExpenseDatabase database =
+                        ExpenseDatabase.getDatabase(context);
 
-            ExpenseDatabase database =
-                    ExpenseDatabase.getDatabase(context);
+                database.expenseDao().deleteExpense(expense);
 
-            database.expenseDao().deleteExpense(expense);
+                // Return to the main thread after successful deletion
+                new android.os.Handler(
+                        android.os.Looper.getMainLooper()
+                ).post(callback::onSuccess);
+
+            } catch (Exception e) {
+
+                // Report the error on the main thread
+                new android.os.Handler(
+                        android.os.Looper.getMainLooper()
+                ).post(() -> callback.onError(e));
+            }
         });
     }
 }

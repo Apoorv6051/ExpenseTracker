@@ -1,4 +1,5 @@
-package  com.apoorv.expensetracker;
+
+package com.apoorv.expensetracker;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -6,8 +7,11 @@ import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.ImageView;
+import android.widget.ImageButton;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.app.AlertDialog;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -68,14 +72,9 @@ public class ViewExpensesActivity extends AppCompatActivity {
     // Retrieve expenses asynchronously from Room Database
     private void displayExpenses() {
 
-        // Request expenses from database
         ExpenseStorage.getExpenses(
                 this,
-                expenses -> {
-
-                    // Display retrieved expenses
-                    showExpenses(expenses);
-                }
+                expenses -> showExpenses(expenses)
         );
     }
 
@@ -94,7 +93,6 @@ public class ViewExpensesActivity extends AppCompatActivity {
             return;
 
         } else {
-
             tvEmptyState.setVisibility(View.GONE);
         }
 
@@ -152,6 +150,64 @@ public class ViewExpensesActivity extends AppCompatActivity {
                             expense.getAmount()
                     )
             );
+
+            // Connect Delete button
+            ImageButton btnDeleteExpense =
+                    expenseView.findViewById(R.id.btnDeleteExpense);
+
+            // Handle Delete button click
+            btnDeleteExpense.setOnClickListener(v -> {
+
+                // Ask for confirmation before deleting
+                new AlertDialog.Builder(this)
+                        .setTitle("Delete Expense")
+                        .setMessage(
+                                "Are you sure you want to delete this expense?"
+                        )
+                        .setNegativeButton("Cancel", (dialog, which) -> {
+                            dialog.dismiss();
+                        })
+                        .setPositiveButton("Delete", (dialog, which) -> {
+
+                            // Prevent repeated clicks
+                            btnDeleteExpense.setEnabled(false);
+
+                            // Delete expense from Room Database
+                            ExpenseStorage.deleteExpense(
+                                    this,
+                                    expense,
+                                    new ExpenseStorage.DeleteCallback() {
+
+                                        @Override
+                                        public void onSuccess() {
+
+                                            Toast.makeText(
+                                                    ViewExpensesActivity.this,
+                                                    "Expense deleted successfully!",
+                                                    Toast.LENGTH_SHORT
+                                            ).show();
+
+                                            // Refresh History after deletion
+                                            displayExpenses();
+                                        }
+
+                                        @Override
+                                        public void onError(Exception e) {
+
+                                            btnDeleteExpense.setEnabled(true);
+
+                                            Toast.makeText(
+                                                    ViewExpensesActivity.this,
+                                                    "Unable to delete expense: "
+                                                            + e.getMessage(),
+                                                    Toast.LENGTH_LONG
+                                            ).show();
+                                        }
+                                    }
+                            );
+                        })
+                        .show();
+            });
 
             // Add completed card to expense list
             layoutExpenseList.addView(expenseView);
